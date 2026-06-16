@@ -42,7 +42,7 @@ _The commands users and AI agents will run daily. Depends on Tier 2._
 | ~~[#12](https://github.com/ZhannaM85/zm-index/issues/12)~~ | ~~feat: `zm-index stats` — show index statistics~~ | ~~File count, symbol count, DB size, last updated time~~ |
 | ~~[#13](https://github.com/ZhannaM85/zm-index/issues/13)~~ | ~~feat: `zm-index db-path` — print the index database location~~ | ~~Lets users inspect or delete the DB manually~~ |
 | ~~[#43](https://github.com/ZhannaM85/zm-index/issues/43)~~ | ~~feat: `zm-index file` — find files by name~~ | ~~Name/glob search across indexed files; closes feature gap with `ast-index file`~~ |
-| [#44](https://github.com/ZhannaM85/zm-index/issues/44) | feat: OOP navigation — `class`, `hierarchy`, `implementations` | Find class definitions, inheritance trees, and interface implementors |
+| ~~[#44](https://github.com/ZhannaM85/zm-index/issues/44)~~ | ~~feat: OOP navigation — `class`, `hierarchy`, `implementations`~~ | ~~Find class definitions, inheritance trees, and interface implementors~~ |
 
 ---
 
