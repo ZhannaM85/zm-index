@@ -11,6 +11,9 @@ import { stats } from './stats.js';
 import { dbPath } from './db-path.js';
 import { init } from './init.js';
 import { file } from './file.js';
+import { findClass } from './class.js';
+import { hierarchy } from './hierarchy.js';
+import { implementations } from './implementations.js';
 
 const require = createRequire(import.meta.url);
 const { version } = require('../package.json') as { version: string };
@@ -44,6 +47,21 @@ program
   .description('List all symbols in a file, or all files with --all')
   .option('--all', 'outline every indexed file in the project')
   .action((file, opts) => { outline(process.cwd(), opts.all ? undefined : file); });
+
+program
+  .command('class <name>')
+  .description('Find a class or interface definition by name')
+  .action((name) => { findClass(process.cwd(), name); });
+
+program
+  .command('hierarchy <name>')
+  .description('Show the inheritance tree (superclasses / subclasses) for a class or interface')
+  .action((name) => { hierarchy(process.cwd(), name); });
+
+program
+  .command('implementations <name>')
+  .description('Find all classes that implement an interface')
+  .action((name) => { implementations(process.cwd(), name); });
 
 program
   .command('usages <symbol>')

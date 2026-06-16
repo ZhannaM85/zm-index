@@ -58,6 +58,43 @@ test('zm-index file "*.ts" finds files by glob', () => {
   assert.match(r.stdout, /utils\.ts/);
 });
 
+test('zm-index class UserService finds the class definition', () => {
+  const r = run('class', 'UserService');
+  assert.equal(r.status, 0, `stderr: ${r.stderr}`);
+  assert.match(r.stdout, /class/);
+  assert.match(r.stdout, /user\.ts:7/);
+});
+
+test('zm-index class Repo finds the interface definition', () => {
+  const r = run('class', 'Repo');
+  assert.equal(r.status, 0, `stderr: ${r.stderr}`);
+  assert.match(r.stdout, /interface/);
+  assert.match(r.stdout, /components\.ts:1/);
+});
+
+test('zm-index hierarchy BaseComponent lists direct subclasses', () => {
+  const r = run('hierarchy', 'BaseComponent');
+  assert.equal(r.status, 0, `stderr: ${r.stderr}`);
+  assert.match(r.stdout, /Subclasses:/);
+  assert.match(r.stdout, /ButtonComponent/);
+  assert.match(r.stdout, /ModalComponent/);
+});
+
+test('zm-index hierarchy ButtonComponent lists its superclass', () => {
+  const r = run('hierarchy', 'ButtonComponent');
+  assert.equal(r.status, 0, `stderr: ${r.stderr}`);
+  assert.match(r.stdout, /Superclasses:/);
+  assert.match(r.stdout, /BaseComponent/);
+});
+
+test('zm-index implementations Repo finds implementing classes', () => {
+  const r = run('implementations', 'Repo');
+  assert.equal(r.status, 0, `stderr: ${r.stderr}`);
+  assert.match(r.stdout, /UserRepo/);
+  assert.match(r.stdout, /CachedUserRepo/);
+  assert.match(r.stdout, /implementations? found/);
+});
+
 test('zm-index usages UserService returns reference locations', () => {
   const r = run('usages', 'UserService');
   assert.equal(r.status, 0, `stderr: ${r.stderr}`);
