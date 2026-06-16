@@ -53,6 +53,9 @@ zm-index search User    # find symbols matching "User"
 | `zm-index file <query>` | Find files by name (substring or glob) | `zm-index file "*.spec.ts"` |
 | `zm-index outline <file>` | List all symbols defined in a file, sorted by line | `zm-index outline src/db.ts` |
 | `zm-index outline --all` | List all symbols across every indexed file | `zm-index outline --all` |
+| `zm-index class <name>` | Find a class or interface definition by name | `zm-index class UserService` |
+| `zm-index hierarchy <name>` | Show the inheritance tree (superclasses / subclasses) | `zm-index hierarchy BaseComponent` |
+| `zm-index implementations <name>` | Find all classes that implement an interface | `zm-index implementations Repo` |
 | `zm-index usages <symbol>` | Find all references to a symbol | `zm-index usages ApiResponse` |
 | `zm-index callers <function>` | Find all call sites of a function | `zm-index callers fetchData` |
 | `zm-index stats` | Show file count, symbol count, DB size, last updated | `zm-index stats` |
