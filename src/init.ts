@@ -8,6 +8,7 @@ const CLAUDE_SNIPPET = `## Code Search
 
 ### Commands
 - \`zm-index search "SymbolName"\`      # find any symbol
+- \`zm-index file "query"\`             # find files by name (substring or glob)
 - \`zm-index outline path/to/file\`     # file structure before reading
 - \`zm-index usages "SymbolName"\`      # find references
 - \`zm-index callers "functionName"\`   # find call sites
@@ -42,6 +43,7 @@ alwaysApply: true
 
 ### Commands
 - \`zm-index search "SymbolName"\`      # find any symbol
+- \`zm-index file "query"\`             # find files by name (substring or glob)
 - \`zm-index outline path/to/file\`     # file structure before reading
 - \`zm-index usages "SymbolName"\`      # find references
 - \`zm-index callers "functionName"\`   # find call sites

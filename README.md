@@ -50,6 +50,7 @@ zm-index search User    # find symbols matching "User"
 | `zm-index rebuild` | Scan the project and build the symbol index from scratch | `zm-index rebuild` |
 | `zm-index rebuild --verbose` | Full rebuild with per-stage timing breakdown | `zm-index rebuild --verbose` |
 | `zm-index search <symbol>` | Find any symbol by name (supports partial match) | `zm-index search UserService` |
+| `zm-index file <query>` | Find files by name (substring or glob) | `zm-index file "*.spec.ts"` |
 | `zm-index outline <file>` | List all symbols defined in a file, sorted by line | `zm-index outline src/db.ts` |
 | `zm-index outline --all` | List all symbols across every indexed file | `zm-index outline --all` |
 | `zm-index usages <symbol>` | Find all references to a symbol | `zm-index usages ApiResponse` |
@@ -86,6 +87,7 @@ Run `zm-index init` to get a ready-to-paste snippet, or add this manually:
 
 ### Commands
 - `zm-index search "SymbolName"`      # find any symbol
+- `zm-index file "query"`             # find files by name (substring or glob)
 - `zm-index outline path/to/file`     # file structure before reading
 - `zm-index usages "SymbolName"`      # find references
 - `zm-index callers "functionName"`   # find call sites

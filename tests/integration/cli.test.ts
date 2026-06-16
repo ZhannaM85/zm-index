@@ -45,6 +45,19 @@ test('zm-index outline src/user.ts returns symbols sorted by line', () => {
   }
 });
 
+test('zm-index file user finds user.ts by substring', () => {
+  const r = run('file', 'user');
+  assert.equal(r.status, 0, `stderr: ${r.stderr}`);
+  assert.match(r.stdout, /user\.ts/);
+});
+
+test('zm-index file "*.ts" finds files by glob', () => {
+  const r = run('file', '*.ts');
+  assert.equal(r.status, 0, `stderr: ${r.stderr}`);
+  assert.match(r.stdout, /user\.ts/);
+  assert.match(r.stdout, /utils\.ts/);
+});
+
 test('zm-index usages UserService returns reference locations', () => {
   const r = run('usages', 'UserService');
   assert.equal(r.status, 0, `stderr: ${r.stderr}`);

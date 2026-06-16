@@ -10,6 +10,7 @@ import { callers } from './callers.js';
 import { stats } from './stats.js';
 import { dbPath } from './db-path.js';
 import { init } from './init.js';
+import { file } from './file.js';
 
 const require = createRequire(import.meta.url);
 const { version } = require('../package.json') as { version: string };
@@ -32,6 +33,11 @@ program
   .command('search <symbol>')
   .description('Find any symbol by name')
   .action((symbol) => { search(process.cwd(), symbol); });
+
+program
+  .command('file <query>')
+  .description('Find files by name (substring or glob, e.g. "*.spec.ts")')
+  .action((query) => { file(process.cwd(), query); });
 
 program
   .command('outline [file]')
