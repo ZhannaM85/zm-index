@@ -18,15 +18,7 @@ const CLAUDE_SNIPPET = `## Code Search
 - \`zm-index stats\`                    # check index health
 `;
 
-const SETTINGS_SNIPPET_WINDOWS = `{
-  "hooks": {
-    "SessionStart": [{
-      "command": "zm-index stats >nul 2>&1 || zm-index rebuild"
-    }]
-  }
-}`;
-
-const SETTINGS_SNIPPET_UNIX = `{
+const SETTINGS_SNIPPET = `{
   "hooks": {
     "SessionStart": [{
       "command": "zm-index stats >/dev/null 2>&1 || zm-index rebuild"
@@ -67,7 +59,6 @@ export function init(projectRoot: string, write: boolean, cursor: boolean): void
 
   console.log(CLAUDE_SNIPPET);
 
-  const isWindows = process.platform === 'win32';
   console.log(`
 ---
 ## Auto-rebuild on session start (optional)
@@ -75,11 +66,11 @@ export function init(projectRoot: string, write: boolean, cursor: boolean): void
 Add to \`.claude/settings.json\` in your project:
 
 \`\`\`json
-${isWindows ? SETTINGS_SNIPPET_WINDOWS : SETTINGS_SNIPPET_UNIX}
+${SETTINGS_SNIPPET}
 \`\`\`
-${isWindows
-    ? '> On Linux/Mac use `>/dev/null` instead of `>nul`.'
-    : '> On Windows use `>nul` instead of `>/dev/null`.'}
+> Use \`/dev/null\` here even on Windows — Claude Code hook commands run through
+> Git Bash, not cmd.exe, so \`>nul\` silently creates a literal file named \`nul\`
+> instead of discarding output.
 
 To keep \`.claude/settings.json\` out of version control:
 
