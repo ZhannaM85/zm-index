@@ -230,6 +230,26 @@ Stage breakdown:
 
 ---
 
+## Troubleshooting
+
+### "NODE_MODULE_VERSION" error after switching Node versions
+
+If you see an error like:
+```
+Error: The module ... was compiled against a different Node.js version using NODE_MODULE_VERSION ...
+```
+
+This happens when you switch Node versions (e.g., with `nvm`) after installing zm-index. The native `better-sqlite3` module was compiled for one Node version but you're now running a different one.
+
+**Fix:** Rebuild the native module for your current Node version:
+```sh
+npm rebuild
+```
+
+Run this in your zm-index installation directory (global installs: the directory where `zm-index` is installed; local installs: your project's `node_modules`).
+
+---
+
 ## Privacy & security
 
 - The index database is stored in your OS cache directory (`%LOCALAPPDATA%\zm-index\` on Windows, `~/.cache/zm-index/` on Linux/Mac) — outside your project, never committed to git
