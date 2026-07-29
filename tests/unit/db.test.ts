@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
+import Database from 'better-sqlite3';
 import { openDb, getDbPath } from '../../src/db.ts';
 
 const TEST_ROOT = join(tmpdir(), `zm-index-db-test-${Date.now()}`);
@@ -43,4 +44,26 @@ test('deleting a symbol removes it from the FTS5 index', () => {
   const after = db.prepare("SELECT rowid FROM symbols_fts WHERE name MATCH ?").get('TempSymbol');
   assert.equal(after, undefined, 'symbol still present in FTS5 index after deletion');
   db.close();
+});
+
+test('openDb migrates a pre-existing DB whose files table predates the skipped column', () => {
+  const MIGRATION_ROOT = join(tmpdir(), `zm-index-db-migration-test-${Date.now()}`);
+  const dbPath = getDbPath(MIGRATION_ROOT);
+
+  // Simulate a DB created before Fix #48 added the `skipped` column.
+  const legacyDb = new Database(dbPath);
+  legacyDb.exec(`
+    CREATE TABLE files (
+      path  TEXT PRIMARY KEY,
+      mtime INTEGER NOT NULL,
+      size  INTEGER NOT NULL
+    );
+  `);
+  legacyDb.close();
+
+  const db = openDb(MIGRATION_ROOT);
+  const columns = (db.prepare("PRAGMA table_info(files)").all() as { name: string }[]).map(c => c.name);
+  assert.ok(columns.includes('skipped'), 'skipped column was not added to pre-existing files table');
+  db.close();
+  rmSync(dbPath);
 });

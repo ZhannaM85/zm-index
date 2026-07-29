@@ -49,6 +49,13 @@ export function openDb(projectRoot: string): Database.Database {
         INSERT INTO symbols_fts(symbols_fts, rowid, name, kind, file) VALUES ('delete', old.id, old.name, old.kind, old.file);
       END;
     `);
+
+    // Migrate existing DBs: add skipped column if it doesn't exist
+    const columns = (db.prepare("PRAGMA table_info(files)").all() as any[])
+      .map((col: any) => col.name);
+    if (!columns.includes('skipped')) {
+      db.exec("ALTER TABLE files ADD COLUMN skipped TEXT");
+    }
     return db;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);

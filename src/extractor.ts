@@ -54,11 +54,17 @@ function extractFromNode(node: SyntaxNode, filePath: string, symbols: Symbol[]):
     case 'interface_declaration': {
       const name = node.childForFieldName('name')?.text;
       if (name) symbols.push({ name, kind: 'interface', file: filePath, line: node.startPosition.row + 1 });
+      extractInterfaceMembers(node, filePath, symbols);
       break;
     }
     case 'type_alias_declaration': {
       const name = node.childForFieldName('name')?.text;
       if (name) symbols.push({ name, kind: 'type', file: filePath, line: node.startPosition.row + 1 });
+      // Extract members from type literal (e.g., type Dict = { key: ... })
+      const typeNode = node.childForFieldName('value');
+      if (typeNode?.type === 'object_type') {
+        extractObjectTypeMembers(typeNode, filePath, symbols);
+      }
       break;
     }
     case 'enum_declaration': {
@@ -91,6 +97,10 @@ function extractFromLexicalDeclaration(node: SyntaxNode, filePath: string, symbo
       file: filePath,
       line: child.startPosition.row + 1,
     });
+    // Also extract object literal property keys (e.g., export const en = { about: ... })
+    if (value?.type === 'object') {
+      extractObjectLiteralKeys(value, filePath, symbols);
+    }
   }
 }
 
@@ -101,6 +111,48 @@ function extractMethods(classNode: SyntaxNode, filePath: string, symbols: Symbol
     if (child.type !== 'method_definition') continue;
     const name = child.childForFieldName('name')?.text;
     if (name) symbols.push({ name, kind: 'method', file: filePath, line: child.startPosition.row + 1 });
+  }
+}
+
+function extractInterfaceMembers(interfaceNode: SyntaxNode, filePath: string, symbols: Symbol[]): void {
+  const body = interfaceNode.childForFieldName('body');
+  if (!body) return;
+  extractObjectTypeMembers(body, filePath, symbols);
+}
+
+function extractObjectLiteralKeys(objectNode: SyntaxNode, filePath: string, symbols: Symbol[]): void {
+  for (const child of objectNode.namedChildren) {
+    if (child.type === 'pair') {
+      const keyNode = child.childForFieldName('key');
+      if (keyNode) {
+        const name = keyNode.text;
+        if (name) symbols.push({ name, kind: 'const', file: filePath, line: child.startPosition.row + 1 });
+      }
+      // Recurse into nested object literals (e.g. i18n dictionaries with nested sections)
+      const valueNode = child.childForFieldName('value');
+      if (valueNode?.type === 'object') {
+        extractObjectLiteralKeys(valueNode, filePath, symbols);
+      }
+    } else if (child.type === 'shorthand_property_identifier') {
+      const name = child.text;
+      if (name) symbols.push({ name, kind: 'const', file: filePath, line: child.startPosition.row + 1 });
+    }
+  }
+}
+
+// Walks property_signature members of an interface_body or object_type, recursing into
+// nested object types (e.g. `interface X { about: { madeBy: ... } }`) so deeply nested
+// member names are indexed too.
+function extractObjectTypeMembers(objectTypeNode: SyntaxNode, filePath: string, symbols: Symbol[]): void {
+  for (const child of objectTypeNode.namedChildren) {
+    if (child.type !== 'property_signature') continue;
+    const name = child.childForFieldName('name')?.text;
+    if (name) symbols.push({ name, kind: 'const', file: filePath, line: child.startPosition.row + 1 });
+    const typeAnnotation = child.childForFieldName('type');
+    const nestedType = typeAnnotation?.namedChildren[0];
+    if (nestedType?.type === 'object_type') {
+      extractObjectTypeMembers(nestedType, filePath, symbols);
+    }
   }
 }
 

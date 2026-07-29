@@ -75,6 +75,55 @@ test('re-export statement does not crash the extractor', () => {
   assert.ok(Array.isArray(symbols));
 });
 
+test('interface member signatures are extracted, including nested object-type members', () => {
+  const source = `export interface Dictionary {
+  about: {
+    madeBy: (author: string) => string
+  }
+}`;
+  const filePath = 'Dictionary.ts';
+  const parsed = parse(filePath, source);
+  assert.ok(parsed);
+  const symbols = extractSymbols(parsed.tree.rootNode, filePath);
+
+  assert.equal(symbols.find(s => s.name === 'Dictionary')?.kind, 'interface');
+  assert.equal(symbols.find(s => s.name === 'about')?.kind, 'const');
+  const madeBy = symbols.find(s => s.name === 'madeBy');
+  assert.ok(madeBy, 'nested interface member "madeBy" not found');
+  assert.equal(madeBy!.kind, 'const');
+  assert.equal(madeBy!.line, 3);
+});
+
+test('object-literal property keys are extracted, including nested object literals', () => {
+  const source = `export const en = {
+  about: {
+    madeBy: (author) => \`Made by \${author}\`,
+  },
+}`;
+  const filePath = 'en.ts';
+  const parsed = parse(filePath, source);
+  assert.ok(parsed);
+  const symbols = extractSymbols(parsed.tree.rootNode, filePath);
+
+  assert.equal(symbols.find(s => s.name === 'en')?.kind, 'const');
+  assert.equal(symbols.find(s => s.name === 'about')?.kind, 'const');
+  const madeBy = symbols.find(s => s.name === 'madeBy');
+  assert.ok(madeBy, 'nested object-literal key "madeBy" not found');
+  assert.equal(madeBy!.kind, 'const');
+  assert.equal(madeBy!.line, 3);
+});
+
+test('type-alias object-literal members are extracted', () => {
+  const source = `export type Config = {\n  timeout: number;\n};`;
+  const filePath = 'config.ts';
+  const parsed = parse(filePath, source);
+  assert.ok(parsed);
+  const symbols = extractSymbols(parsed.tree.rootNode, filePath);
+
+  assert.equal(symbols.find(s => s.name === 'Config')?.kind, 'type');
+  assert.equal(symbols.find(s => s.name === 'timeout')?.kind, 'const');
+});
+
 test('top-level anonymous class expression assigned to const is extracted', () => {
   const source = `const Handler = class {\n  handle() {}\n};`;
   const filePath = 'anon.ts';
