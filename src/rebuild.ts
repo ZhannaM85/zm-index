@@ -28,7 +28,7 @@ export function rebuild(projectRoot: string, verbose = false): void {
   const scannedPaths = new Set(scannedFiles.map(f => f.path));
 
   const insertFile = db.prepare(
-    'INSERT OR REPLACE INTO files (path, mtime, size) VALUES (?, ?, ?)'
+    'INSERT OR REPLACE INTO files (path, mtime, size, skipped) VALUES (?, ?, ?, ?)'
   );
   const insertSymbol = db.prepare(
     'INSERT INTO symbols (name, kind, file, line) VALUES (?, ?, ?, ?)'
@@ -82,11 +82,19 @@ export function rebuild(projectRoot: string, verbose = false): void {
 
       if (!parsed) { errors++; continue; }
 
+      if ('skipReason' in parsed) {
+        // Mark this file as skipped with the reason
+        deleteFileSymbols.run(file.path);
+        insertFile.run(file.path, file.mtime, file.size, parsed.skipReason);
+        errors++;
+        continue;
+      }
+
       const symbols = extractSymbols(parsed.tree.rootNode, file.path);
 
       // remove old symbols for this file before re-inserting
       deleteFileSymbols.run(file.path);
-      insertFile.run(file.path, file.mtime, file.size);
+      insertFile.run(file.path, file.mtime, file.size, null);
       for (const sym of symbols) {
         insertSymbol.run(sym.name, sym.kind, sym.file, sym.line);
         symbolCount++;

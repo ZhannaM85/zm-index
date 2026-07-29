@@ -32,15 +32,22 @@ const TSX_EXTENSIONS = new Set(['.tsx', '.jsx', '.vue', '.svelte']);
 export interface ParseResult {
   tree: ReturnType<typeof tsParser.parse>;
   parser: typeof tsParser;
+  skipReason?: undefined;
 }
 
-// tree-sitter 0.21.x Node bindings cap input at 2^15 characters
-const TREE_SITTER_MAX_CHARS = 32768;
+export interface SkipResult {
+  skipReason: string;
+}
 
-export function parse(filePath: string, source: string): ParseResult | null {
+// Limit to 512KB to handle real-world component files that are often 50-100KB.
+// Increase if needed for your project; tree-sitter can handle larger inputs.
+const TREE_SITTER_MAX_CHARS = 512 * 1024;
+
+export function parse(filePath: string, source: string): ParseResult | SkipResult | null {
   if (source.length > TREE_SITTER_MAX_CHARS) {
-    console.error(`[zm-index] Skipped ${filePath}: file exceeds ${TREE_SITTER_MAX_CHARS} char limit (${source.length} chars)`);
-    return null;
+    const reason = `file exceeds ${TREE_SITTER_MAX_CHARS} char limit (${source.length} chars)`;
+    console.error(`[zm-index] Skipped ${filePath}: ${reason}`);
+    return { skipReason: reason };
   }
 
   const ext = filePath.slice(filePath.lastIndexOf('.'));
@@ -64,6 +71,6 @@ export function parse(filePath: string, source: string): ParseResult | null {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error(`[zm-index] Skipped ${filePath}: ${msg}`);
-    return null;
+    return { skipReason: msg };
   }
 }

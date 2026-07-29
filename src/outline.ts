@@ -17,6 +17,17 @@ export function outline(projectRoot: string, filePath?: string): void {
   const absPath = resolve(filePath);
   const db = openDb(projectRoot);
 
+  const fileInfo = db.prepare(`
+    SELECT skipped FROM files WHERE path = ?
+  `).get(absPath) as { skipped?: string } | undefined;
+
+  if (fileInfo?.skipped) {
+    console.log(`File was skipped during indexing: ${fileInfo.skipped}`);
+    console.log(`Try falling back to grep or run 'zm-index rebuild'.`);
+    db.close();
+    return;
+  }
+
   const rows = db.prepare(`
     SELECT name, kind, line
     FROM symbols

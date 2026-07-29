@@ -26,7 +26,8 @@ export function openDb(projectRoot: string): Database.Database {
       CREATE TABLE IF NOT EXISTS files (
         path  TEXT PRIMARY KEY,
         mtime INTEGER NOT NULL,
-        size  INTEGER NOT NULL
+        size  INTEGER NOT NULL,
+        skipped TEXT
       );
 
       CREATE TABLE IF NOT EXISTS symbols (
