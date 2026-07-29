@@ -10,7 +10,7 @@ interface StoredFile {
   size: number;
 }
 
-export function rebuild(projectRoot: string, verbose = false): void {
+export function rebuild(projectRoot: string, verbose = false, force = false): void {
   const start = performance.now();
 
   const db = openDb(projectRoot);
@@ -62,7 +62,7 @@ export function rebuild(projectRoot: string, verbose = false): void {
     // update new or changed files
     for (const file of scannedFiles) {
       const stored = storedFiles.get(file.path);
-      if (stored && stored.mtime === file.mtime && stored.size === file.size) {
+      if (!force && stored && stored.mtime === file.mtime && stored.size === file.size) {
         unchanged++;
         continue;
       }

@@ -24,6 +24,17 @@ test('zm-index rebuild reports file count and symbol count', () => {
   assert.match(r.stdout, /\d+ symbol/);
 });
 
+test('zm-index rebuild --force re-processes unchanged files instead of skipping them', () => {
+  const warm = run('rebuild');
+  assert.equal(warm.status, 0, `stderr: ${warm.stderr}`);
+  assert.match(warm.stdout, /unchanged/, 'expected a warm rebuild to report unchanged files');
+
+  const forced = run('rebuild', '--force');
+  assert.equal(forced.status, 0, `stderr: ${forced.stderr}`);
+  assert.match(forced.stdout, /updated/, 'expected --force to report updated files');
+  assert.doesNotMatch(forced.stdout, /unchanged/, 'expected --force to bypass the unchanged-file skip');
+});
+
 test('zm-index search UserService returns correct file and line', () => {
   const r = run('search', 'UserService');
   assert.equal(r.status, 0, `stderr: ${r.stderr}`);

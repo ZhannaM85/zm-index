@@ -27,9 +27,10 @@ program
   .command('rebuild')
   .description('Scan the project and build the symbol index from scratch')
   .option('--verbose', 'Print per-stage timing breakdown (scan / parse / DB write)')
+  .option('--force', 'Force a full re-index, ignoring cached mtimes (e.g. after a zm-index upgrade)')
   .action((opts) => {
     ensureGitignore(process.cwd());
-    rebuild(process.cwd(), !!opts.verbose);
+    rebuild(process.cwd(), !!opts.verbose, !!opts.force);
   });
 
 program

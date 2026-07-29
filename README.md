@@ -49,6 +49,7 @@ zm-index search User    # find symbols matching "User"
 |---------|-------------|---------|
 | `zm-index rebuild` | Scan the project and build the symbol index from scratch | `zm-index rebuild` |
 | `zm-index rebuild --verbose` | Full rebuild with per-stage timing breakdown | `zm-index rebuild --verbose` |
+| `zm-index rebuild --force` | Force a full re-index, ignoring cached mtimes | `zm-index rebuild --force` |
 | `zm-index search <symbol>` | Find any symbol by name (supports partial match) | `zm-index search UserService` |
 | `zm-index file <query>` | Find files by name (substring or glob) | `zm-index file "*.spec.ts"` |
 | `zm-index outline <file>` | List all symbols defined in a file, sorted by line | `zm-index outline src/db.ts` |
@@ -169,7 +170,7 @@ This writes `.cursor/rules/zm-index.mdc` with instructions telling Cursor's AI t
 2. **Parse** — uses [tree-sitter](https://tree-sitter.github.io/) to parse each file into an AST (Abstract Syntax Tree — a structured representation of code where each function, class, and variable becomes a named node in a tree)
 3. **Extract** — walks the AST and pulls out named symbols with their kind and line number
 4. **Store** — writes everything to a local SQLite database with an FTS5 full-text index for fast queries
-5. **Incremental** — on subsequent rebuilds, only changed files are re-parsed
+5. **Incremental** — on subsequent rebuilds, only changed files are re-parsed (use `--force` to bypass this and re-index everything, e.g. after upgrading zm-index)
 
 ---
 
