@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Fast local code symbol index for AI coding assistants. CLI tool for TypeScript/JavaScript projects.",
   "scripts": {
-    "test": "node --import tsx/esm --test tests/unit/extractor.test.ts tests/unit/db.test.ts tests/integration/cli.test.ts",
+    "test": "node --import tsx/esm --test tests/unit/extractor.test.ts tests/unit/db.test.ts tests/unit/parser.test.ts tests/integration/cli.test.ts",
     "build": "tsc",
     "dev": "tsx src/cli.ts",
     "prepublishOnly": "npm run build"

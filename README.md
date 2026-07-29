@@ -249,6 +249,16 @@ npm rebuild
 
 Run this in your zm-index installation directory (global installs: the directory where `zm-index` is installed; local installs: your project's `node_modules`).
 
+### A file is skipped during indexing
+
+`rebuild` (and `outline` on that file) will report a skip reason like:
+
+```
+[zm-index] Skipped src/i18n/en.ts: file exceeds 524288 char limit (600123 chars)
+```
+
+Files over **512KB (524,288 characters)** are skipped rather than parsed — this is a deliberate size cap, not a bug, since a single file that large is unusual and parsing it isn't worth the memory/time cost. If you hit this on a file you need indexed, that's currently a hard limit (no `--max-file-size` flag yet); the workaround is `outline`-ing a trimmed copy or falling back to `grep`.
+
 ---
 
 ## Privacy & security

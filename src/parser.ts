@@ -66,7 +66,11 @@ export function parse(filePath: string, source: string): ParseResult | SkipResul
     parser = tsParser;
   }
   try {
-    const tree = parser.parse(source);
+    // node-tree-sitter's string-input parse() reads through a fixed-size internal
+    // buffer (defaults to ~32KB) and throws a bare "Invalid argument" — no path,
+    // no size info — for any input that doesn't fit. Size the buffer to the actual
+    // source length so files up to TREE_SITTER_MAX_CHARS parse instead of crashing.
+    const tree = parser.parse(source, undefined, { bufferSize: source.length + 1 });
     return { tree, parser };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
