@@ -148,6 +148,33 @@ zm-index init --cursor
 
 This writes `.cursor/rules/zm-index.mdc` with instructions telling Cursor's AI to use zm-index for all code searches. Run once per project.
 
+### Cursor agent on Windows: sandbox spawn errors
+
+On Windows, Cursor's default `workspace_readwrite` sandbox may be unavailable
+because its Windows helper provides network proxying but not filesystem
+isolation. In that case, a Cursor agent can fail before `zm-index` starts:
+
+```text
+Terminal unavailable: this machine cannot enforce the 'workspace_readwrite'
+sandbox policy this command requires, because no working sandbox backend is
+available
+```
+
+This is a Cursor sandbox limitation, not a broken index or missing `zm-index`
+installation. Retry the command outside the sandbox (for example, add
+`zm-index` to Cursor's terminal allowlist or use an unsandboxed run mode).
+Where appropriate for a trusted local workspace, a project-level
+`.cursor/sandbox.json` can disable the unsupported sandbox:
+
+```json
+{
+  "type": "insecure_none"
+}
+```
+
+Disabling the sandbox allows agent-run commands full host access. Only use this
+setting in a workspace and repository you trust.
+
 ---
 
 ## Supported languages
