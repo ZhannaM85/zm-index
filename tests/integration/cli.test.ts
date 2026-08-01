@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'child_process';
+import { rmSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -48,6 +49,21 @@ test('zm-index search treats FTS5 punctuation as literal input', () => {
     assert.equal(r.status, 0, `query: ${query}\nstderr: ${r.stderr}`);
     assert.match(r.stdout, /No symbols found/);
     assert.doesNotMatch(r.stderr, /fts5|SqliteError/i);
+  }
+});
+
+test('query commands automatically index newly added files', () => {
+  const addedFile = resolve(fixture, 'src/freshly-added.ts');
+  try {
+    writeFileSync(addedFile, 'export function FreshlyAddedSymbol() {}\n');
+    const r = run('search', 'FreshlyAddedSymbol');
+    assert.equal(r.status, 0, `stderr: ${r.stderr}`);
+    assert.match(r.stdout, /Source files changed; updating the index/);
+    assert.match(r.stdout, /FreshlyAddedSymbol/);
+    assert.match(r.stdout, /freshly-added\.ts:1/);
+  } finally {
+    rmSync(addedFile, { force: true });
+    run('rebuild');
   }
 });
 

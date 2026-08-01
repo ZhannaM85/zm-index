@@ -3,6 +3,7 @@ import { openDb } from './db.js';
 import { extractSymbols } from './extractor.js';
 import { parse } from './parser.js';
 import { scanProject } from './scanner.js';
+import type { FileEntry } from './scanner.js';
 
 interface StoredFile {
   path: string;
@@ -10,7 +11,12 @@ interface StoredFile {
   size: number;
 }
 
-export function rebuild(projectRoot: string, verbose = false, force = false): void {
+export function rebuild(
+  projectRoot: string,
+  verbose = false,
+  force = false,
+  scannedFiles?: FileEntry[]
+): void {
   const start = performance.now();
 
   const db = openDb(projectRoot);
@@ -22,7 +28,7 @@ export function rebuild(projectRoot: string, verbose = false, force = false): vo
   );
 
   const scanStart = performance.now();
-  const scannedFiles = scanProject(projectRoot);
+  scannedFiles ??= scanProject(projectRoot);
   const scanMs = performance.now() - scanStart;
 
   const scannedPaths = new Set(scannedFiles.map(f => f.path));

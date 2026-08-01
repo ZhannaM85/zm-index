@@ -14,9 +14,16 @@ import { file } from './file.js';
 import { findClass } from './class.js';
 import { hierarchy } from './hierarchy.js';
 import { implementations } from './implementations.js';
+import { ensureFreshIndex } from './freshness.js';
 
 const require = createRequire(import.meta.url);
 const { version } = require('../package.json') as { version: string };
+
+function freshProjectRoot(): string {
+  const projectRoot = process.cwd();
+  ensureFreshIndex(projectRoot);
+  return projectRoot;
+}
 
 program
   .name('zm-index')
@@ -36,48 +43,48 @@ program
 program
   .command('search <symbol>')
   .description('Find any symbol by name')
-  .action((symbol) => { search(process.cwd(), symbol); });
+  .action((symbol) => { search(freshProjectRoot(), symbol); });
 
 program
   .command('file <query>')
   .description('Find files by name (substring or glob, e.g. "*.spec.ts")')
-  .action((query) => { file(process.cwd(), query); });
+  .action((query) => { file(freshProjectRoot(), query); });
 
 program
   .command('outline [file]')
   .description('List all symbols in a file, or all files with --all')
   .option('--all', 'outline every indexed file in the project')
-  .action((file, opts) => { outline(process.cwd(), opts.all ? undefined : file); });
+  .action((file, opts) => { outline(freshProjectRoot(), opts.all ? undefined : file); });
 
 program
   .command('class <name>')
   .description('Find a class or interface definition by name')
-  .action((name) => { findClass(process.cwd(), name); });
+  .action((name) => { findClass(freshProjectRoot(), name); });
 
 program
   .command('hierarchy <name>')
   .description('Show the inheritance tree (superclasses / subclasses) for a class or interface')
-  .action((name) => { hierarchy(process.cwd(), name); });
+  .action((name) => { hierarchy(freshProjectRoot(), name); });
 
 program
   .command('implementations <name>')
   .description('Find all classes that implement an interface')
-  .action((name) => { implementations(process.cwd(), name); });
+  .action((name) => { implementations(freshProjectRoot(), name); });
 
 program
   .command('usages <symbol>')
   .description('Find all references to a symbol')
-  .action((symbol) => { usages(process.cwd(), symbol); });
+  .action((symbol) => { usages(freshProjectRoot(), symbol); });
 
 program
   .command('callers <function>')
   .description('Find all call sites of a function')
-  .action((fn) => { callers(process.cwd(), fn); });
+  .action((fn) => { callers(freshProjectRoot(), fn); });
 
 program
   .command('stats')
   .description('Show index statistics for the current project')
-  .action(() => { stats(process.cwd()); });
+  .action(() => { stats(freshProjectRoot()); });
 
 program
   .command('db-path')
