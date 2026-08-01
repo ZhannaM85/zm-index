@@ -65,6 +65,29 @@ test('arrow-function const gets kind "function", plain const gets kind "const"',
   assert.equal(ver?.kind, 'const', 'plain const should have kind "const"');
 });
 
+test('nested function declarations inside components are extracted', () => {
+  const source = `const AddMealDialog = () => {
+  function startEditItem() {
+    function validateDraft() {}
+  }
+  return null;
+};
+
+function NamedComponent() {
+  function handleSave() {}
+  return null;
+}`;
+  const filePath = 'AddMealDialog.tsx';
+  const parsed = parse(filePath, source);
+  assert.ok(parsed);
+  const symbols = extractSymbols(parsed.tree.rootNode, filePath);
+
+  assert.equal(symbols.find(s => s.name === 'startEditItem')?.kind, 'function');
+  assert.equal(symbols.find(s => s.name === 'startEditItem')?.line, 2);
+  assert.equal(symbols.find(s => s.name === 'validateDraft')?.line, 3);
+  assert.equal(symbols.find(s => s.name === 'handleSave')?.line, 9);
+});
+
 test('re-export statement does not crash the extractor', () => {
   const source = `export { UserService } from './user.js';`;
   const filePath = 'reexport.ts';

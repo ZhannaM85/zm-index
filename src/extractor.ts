@@ -49,6 +49,7 @@ function extractFromNode(node: SyntaxNode, filePath: string, symbols: Symbol[]):
     case 'function_declaration': {
       const name = node.childForFieldName('name')?.text;
       if (name) symbols.push({ name, kind: 'function', file: filePath, line: node.startPosition.row + 1 });
+      extractNestedFunctions(node, filePath, symbols);
       break;
     }
     case 'interface_declaration': {
@@ -101,6 +102,9 @@ function extractFromLexicalDeclaration(node: SyntaxNode, filePath: string, symbo
     if (value?.type === 'object') {
       extractObjectLiteralKeys(value, filePath, symbols);
     }
+    if (isFunction && value) {
+      extractNestedFunctions(value, filePath, symbols);
+    }
   }
 }
 
@@ -111,6 +115,19 @@ function extractMethods(classNode: SyntaxNode, filePath: string, symbols: Symbol
     if (child.type !== 'method_definition') continue;
     const name = child.childForFieldName('name')?.text;
     if (name) symbols.push({ name, kind: 'method', file: filePath, line: child.startPosition.row + 1 });
+    extractNestedFunctions(child, filePath, symbols);
+  }
+}
+
+function extractNestedFunctions(node: SyntaxNode, filePath: string, symbols: Symbol[]): void {
+  for (const child of node.namedChildren) {
+    if (child.type === 'function_declaration') {
+      const name = child.childForFieldName('name')?.text;
+      if (name) {
+        symbols.push({ name, kind: 'function', file: filePath, line: child.startPosition.row + 1 });
+      }
+    }
+    extractNestedFunctions(child, filePath, symbols);
   }
 }
 
