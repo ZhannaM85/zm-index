@@ -8,6 +8,13 @@ interface SymbolRow {
   line: number;
 }
 
+function ftsPrefixQuery(query: string): string {
+  // FTS5 treats punctuation (such as /, -, and :) as query syntax unless the
+  // input is quoted. Double embedded quotes to keep the entire user-supplied
+  // value literal, then apply prefix matching to the resulting phrase.
+  return `"${query.replace(/"/g, '""')}"*`;
+}
+
 export function search(projectRoot: string, query: string): void {
   const db = openDb(projectRoot);
 
@@ -17,7 +24,7 @@ export function search(projectRoot: string, query: string): void {
     FROM symbols s
     WHERE s.id IN (SELECT rowid FROM symbols_fts WHERE name MATCH ?)
     ORDER BY s.file, s.line
-  `).all(`${query}*`) as SymbolRow[];
+  `).all(ftsPrefixQuery(query)) as SymbolRow[];
 
   // fall back to substring match if prefix found nothing
   if (rows.length === 0) {

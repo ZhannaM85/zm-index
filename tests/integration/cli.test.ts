@@ -42,6 +42,15 @@ test('zm-index search UserService returns correct file and line', () => {
   assert.match(r.stdout, /user\.ts:7/);
 });
 
+test('zm-index search treats FTS5 punctuation as literal input', () => {
+  for (const query of ['bg-primary/15', 'omits Steps/Sleep cards', 'a"b']) {
+    const r = run('search', query);
+    assert.equal(r.status, 0, `query: ${query}\nstderr: ${r.stderr}`);
+    assert.match(r.stdout, /No symbols found/);
+    assert.doesNotMatch(r.stderr, /fts5|SqliteError/i);
+  }
+});
+
 test('zm-index outline src/user.ts returns symbols sorted by line', () => {
   const r = run('outline', 'src/user.ts');
   assert.equal(r.status, 0, `stderr: ${r.stderr}`);
