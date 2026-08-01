@@ -288,6 +288,27 @@ Files over **512KB (524,288 characters)** are skipped rather than parsed — thi
 
 ---
 
+## Releasing
+
+Publishing is automated by `.github/workflows/publish.yml`. Before the first
+automated release, add an npm granular access token as the `NPM_TOKEN`
+repository secret in GitHub.
+
+To release a new version:
+
+1. Update `version` in `package.json` and `package-lock.json`.
+2. Commit and push the version change to `master`.
+3. Create and push the matching tag (for example, version `1.1.0` requires tag
+   `v1.1.0`).
+4. The publish workflow verifies the tag, installs dependencies, runs the full
+   test suite, builds `dist`, and publishes the package to npm.
+5. Confirm the release with `npm view zm-index version`.
+
+The workflow fails before publishing when the tag and package version do not
+match. npm versions are immutable, so never reuse a previously published tag.
+
+---
+
 ## Privacy & security
 
 - The index database is stored in your OS cache directory (`%LOCALAPPDATA%\zm-index\` on Windows, `~/.cache/zm-index/` on Linux/Mac) — outside your project, never committed to git
